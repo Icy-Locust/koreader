@@ -271,8 +271,10 @@ function CalibreWireless:connect()
         inbox_dir = coroutine.yield()
     end
 
-    -- Ensure network is online.
-    if NetworkMgr:willRerunWhenConnected(re) then
+    -- Ensure network is online, unless the user opted into using an already
+    -- up link (e.g., USBNet's usb0) without involving Wi-Fi at all.
+    if not G_reader_settings:isTrue("calibre_wireless_use_existing_network")
+        and NetworkMgr:willRerunWhenConnected(re) then
         coroutine.yield()
         if not NetworkMgr:isConnected() then
             return

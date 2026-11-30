@@ -37,6 +37,12 @@ function Calibre:onCalibreBrowseBy(field)
 end
 
 function Calibre:onNetworkDisconnected()
+    -- When using an existing non-Wi-Fi link (e.g., USBNet's usb0), a Wi-Fi
+    -- disconnect event must not tear down an otherwise healthy calibre session.
+    if G_reader_settings:isTrue("calibre_wireless_use_existing_network")
+        and CalibreWireless.calibre_socket ~= nil then
+        return
+    end
     CalibreWireless:disconnect()
 end
 
@@ -262,6 +268,18 @@ function Calibre:getWirelessMenuTable()
             end,
             callback = function()
                 G_reader_settings:flipNilOrTrue("calibre_wireless")
+            end,
+        },
+        {
+            text = _("Use existing network (no Wi-Fi)"),
+            enabled_func = function()
+                return not CalibreWireless.calibre_socket
+            end,
+            checked_func = function()
+                return G_reader_settings:isTrue("calibre_wireless_use_existing_network")
+            end,
+            callback = function()
+                G_reader_settings:flipNilOrTrue("calibre_wireless_use_existing_network")
             end,
         },
         {
