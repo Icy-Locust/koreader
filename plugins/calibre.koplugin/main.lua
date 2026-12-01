@@ -279,7 +279,7 @@ function Calibre:getWirelessMenuTable()
                 return G_reader_settings:isTrue("calibre_wireless_use_existing_network")
             end,
             callback = function()
-                G_reader_settings:flipNilOrTrue("calibre_wireless_use_existing_network")
+                G_reader_settings:flipNilOrFalse("calibre_wireless_use_existing_network")
             end,
         },
         {
